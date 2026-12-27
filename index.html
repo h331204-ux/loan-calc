@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>주택대출 상담 계산기</title>
+<style>
+  :root {
+    --bg: #0c1413;
+    --surface: #121c1b;
+    --surface-2: #172422;
+    --input-bg: #0c1413;
+    --border: #263937;
+    --border-focus: #4a9d97;
+    --teal: #105552;
+    --teal-dark: #0b413f;
+    --teal-btn: #1c6b67;
+    --teal-track: rgba(255,255,255,0.22);
+    --teal-fill: #9bd1cd;
+    --text: #f0f5f4;
+    --text-sub: #a3b6b3;
+    --text-muted: #7c928e;
+    --accent: #7fd4ce;
+    --warn: #f2b866;
+    --danger: #f0827a;
+    --ok: #7be0b4;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    min-width: 0;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--teal);
+    padding: 22px 20px 24px;
+    color: #fff;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .hero-title {
+    margin: 0;
+    font-family: "Hahmlet", "Pretendard", serif;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: rgba(255,255,255,0.92);
+  }
+  .hero-label {
+    font-size: 15px;
+    color: rgba(255,255,255,0.82);
+    margin-bottom: 4px;
+  }
+  .hero-amount {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    font-variant-numeric: tabular-nums;
+    margin: 0 0 8px;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.88);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 18px;
+  }
+  .btn-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    background: #fff;
+    color: #0e2423;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    margin-bottom: 22px;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn-reset:active { transform: scale(0.97); opacity: 0.9; }
+
+  .limit-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .bar-item {}
+  .bar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+  .bar-name {
+    color: rgba(255,255,255,0.92);
+    font-weight: 600;
+  }
+  .bar-name.is-binding { color: #fff; font-weight: 700; }
+  .bar-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .bar-track {
+    width: 100%;
+    height: 10px;
+    background: var(--teal-track);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--teal-fill);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .bar-fill.is-binding {
+    background: #fff;
+  }
+  .hero-note {
+    margin-top: 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.78);
+  }
+
+  /* Main content sections */
+  .main {
+    padding: 4px 18px 0;
+  }
+
+  section.block {
+    padding: 24px 0;
+    border-bottom: 1px solid #1e2d2b;
+  }
+  section.block:last-child {
+    border-bottom: none;
+  }
+
+  h2.sec-title {
+    margin: 0 0 16px;
+    font-family: "Hahmlet", "Pretendard", serif;
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .field .hint {
+    font-size: 13.5px;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .field .hint.is-live {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: border-color 0.15s ease;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--border-focus);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23a3b6b3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+  }
+
+  .inline-summary {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .inline-summary .val { color: var(--accent); }
+
+  .alt-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 560px) {
+    .alt-grid.two { grid-template-columns: 1fr 1fr; }
+  }
+
+  .alt-note {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin: 6px 0 0;
+    line-height: 1.45;
+  }
+
+  /* Existing loans */
+  .loan-desc {
+    font-size: 14.5px;
+    color: var(--text-sub);
+    margin: -6px 0 14px;
+    line-height: 1.5;
+  }
+  .loan-empty {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin: 0 0 12px;
+  }
+  .loan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .loan-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .loan-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .loan-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .btn-del {
+    min-height: 36px;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid rgba(240,130,122,0.4);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .loan-card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .loan-card-grid .full { grid-column: 1 / -1; }
+  .loan-card label.mini {
+    display: block;
+    font-size: 12.5px;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .loan-card input, .loan-card select {
+    min-height: 44px;
+    font-size: 15px;
+    padding: 8px 10px;
+  }
+  .loan-card select { padding-right: 32px; background-position: right 8px center; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    cursor: pointer;
+    font-size: 14.5px;
+    color: var(--text-sub);
+  }
+  .check-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    min-height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .loan-card-foot {
+    font-size: 13px;
+    color: var(--accent);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 18px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-outline:active { background: var(--surface-2); }
+
+  /* Verdict & Stats */
+  .verdict-title {
+    margin: 0 0 18px;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+  .verdict-title.is-ok { color: var(--text); }
+  .verdict-title.is-over { color: var(--warn); }
+
+  .stat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .stat-item {}
+  .stat-label {
+    font-size: 14px;
+    color: var(--text-sub);
+    margin-bottom: 2px;
+  }
+  .stat-val {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .stat-val.is-warn { color: var(--warn); }
+  .stat-val.is-accent { color: var(--accent); }
+
+  .bullet-note {
+    margin: 14px 0 0;
+    padding-left: 18px;
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.55;
+  }
+  .bullet-note li { margin-bottom: 4px; }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+  }
+  table.clean-table th {
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-sub);
+    padding: 8px 6px 10px;
+    border-bottom: 1px solid #2b3f3c;
+    white-space: nowrap;
+  }
+  table.clean-table th:first-child { text-align: left; }
+  table.clean-table td {
+    text-align: right;
+    padding: 11px 6px;
+    border-bottom: 1px solid #1b2a28;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  table.clean-table td:first-child { text-align: left; font-weight: 600; }
+  table.clean-table tr.is-current td {
+    background: var(--surface-2);
+    font-weight: 800;
+    color: #fff;
+  }
+  table.clean-table tr.is-clickable { cursor: pointer; }
+
+  /* Amortization compact table */
+  table.amort-table {
+    font-size: 13.5px;
+  }
+  table.amort-table th {
+    font-size: 12px;
+    padding: 8px 4px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  table.amort-table td {
+    padding: 9px 4px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .amort-wrap {
+    max-height: 520px;
+    overflow-y: auto;
+    border-top: 1px solid #243634;
+    border-bottom: 1px solid #243634;
+  }
+  .amort-wrap thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 1;
+  }
+
+  /* Grace summary */
+  .grace-head {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 18px 0 14px;
+    color: var(--text);
+  }
+  .grace-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  /* Message box */
+  .msg-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    white-space: pre-wrap;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 14px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
+    background: var(--teal-btn);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary.is-copied { background: #1e7a5d; }
+  .msg-foot {
+    margin: 12px 0 0;
+    font-size: 13.5px;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+
+  /* Criteria & LTV table */
+  .criteria-intro {
+    font-size: 14.5px;
+    color: var(--text-sub);
+    margin: -6px 0 16px;
+    line-height: 1.5;
+  }
+  .ltv-table {
+    margin-top: 20px;
+    margin-bottom: 14px;
+  }
+  .criteria-list {
+    padding-left: 18px;
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.6;
+  }
+  .criteria-list li { margin-bottom: 8px; }
+  .criteria-list b { color: var(--text); }
+  .source-note {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .source-note a { color: var(--accent); text-decoration: underline; }
+
+  /* Two-column feel on wide screens */
+  @media (min-width: 760px) {
+    .wrap { max-width: 760px; }
+    .hero { border-radius: 0 0 18px 18px; padding: 26px 28px 28px; }
+    .main { padding: 8px 24px 0; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .grid-2 .field { margin-bottom: 0; }
+    .stat-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 20px;
+    }
+  }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #1f3331;
+    color: #fff;
+    border: 1px solid #3c5d59;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 99;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Inline confirm bar (no native confirm()) */
+  .confirm-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 18px;
+    font-size: 14px;
+  }
+  .confirm-actions { display: flex; gap: 8px; }
+  .confirm-actions button {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+  }
+  .confirm-yes { background: #fff; color: #0e2423; }
+  .confirm-no { background: rgba(255,255,255,0.16); color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <h1 class="hero-title">주택대출 상담 계산기</h1>
+    </div>
+    <div class="hero-label">받을 수 있는 예상 한도</div>
+    <div class="hero-amount" id="heroLimit">0원</div>
+    <div class="hero-sub" id="heroSub">매달 약 0원 · 연 4.6% · 40년</div>
+    <button type="button" class="btn-reset" id="btnReset">새 상담 (모두 지우기)</button>
+    <div class="confirm-bar hidden" id="resetConfirm">
+      <span>입력한 내용을 모두 지울까요?</span>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-no" id="btnResetNo">취소</button>
+        <button type="button" class="confirm-yes" id="btnResetYes">지우기</button>
+      </div>
+    </div>
+
+    <div class="limit-bars" id="limitBars">
+      <div class="bar-item">
+        <div class="bar-head">
+          <span class="bar-name" id="barLtvName">LTV 60%</span>
+          <span class="bar-val" id="barLtvVal">-</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="barLtvFill" style="width:0%"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-head">
+          <span class="bar-name" id="barDsrName">DSR 40%</span>
+          <span class="bar-val" id="barDsrVal">-</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="barDsrFill" style="width:0%"></div></div>
+      </div>
+      <div class="bar-item hidden" id="barCapItem">
+        <div class="bar-head">
+          <span class="bar-name" id="barCapName">총액 한도</span>
+          <span class="bar-val" id="barCapVal">-</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="barCapFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="hero-note hidden" id="dsrExemptNote">새 대출까지 합쳐 1억원 이하라 DSR 한도를 적용하지 않습니다.</div>
+  </header>
+
+  <main class="main">
+    <!-- 손님 소득 -->
+    <section class="block">
+      <h2 class="sec-title">손님 소득</h2>
+      <div class="field">
+        <label for="incomeMode">소득 확인 방법</label>
+        <div class="hint">서류가 있으면 증빙소득이 먼저</div>
+        <select id="incomeMode">
+          <option value="proven">증빙소득 (근로·사업·연금)</option>
+          <option value="alt">대체소득 (보험료·국민연금·임대·금융·카드)</option>
+        </select>
+      </div>
+
+      <div id="provenFields">
+        <div class="grid-2">
+          <div class="field">
+            <label for="wageIncome">근로소득 (만원, 세전)</label>
+            <div class="hint">원천징수영수증의 1년 총급여</div>
+            <input type="text" inputmode="numeric" id="wageIncome" placeholder="예: 6,300">
+          </div>
+          <div class="field">
+            <label for="bizIncome">사업소득 (만원)</label>
+            <div class="hint">매출 말고 소득금액증명원 금액</div>
+            <input type="text" inputmode="numeric" id="bizIncome" placeholder="없으면 비움">
+          </div>
+          <div class="field">
+            <label for="pensionIncome">연금소득 (만원)</label>
+            <div class="hint">1년 연금액</div>
+            <input type="text" inputmode="numeric" id="pensionIncome" placeholder="없으면 비움">
+          </div>
+          <div class="field">
+            <label for="bizLoanInterest">개인사업자대출 이자 (만원)</label>
+            <div class="hint">1년 이자, 소득에서 뺌</div>
+            <input type="text" inputmode="numeric" id="bizLoanInterest" placeholder="없으면 비움">
+          </div>
+          <div class="field">
+            <label for="prevIncome1">1년 전 소득 합계 (만원)</label>
+            <div class="hint">20% 넘게 올랐을 때만</div>
+            <input type="text" inputmode="numeric" id="prevIncome1" placeholder="없으면 비움">
+          </div>
+          <div class="field">
+            <label for="prevIncome2">2년 전 소득 합계 (만원)</label>
+            <div class="hint">30% 넘게 올랐을 때만</div>
+            <input type="text" inputmode="numeric" id="prevIncome2" placeholder="없으면 비움">
+          </div>
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <label for="spouseIncome">배우자 증빙소득 (만원)</label>
+          <div class="hint">합치면 배우자 대출도 넣기</div>
+          <input type="text" inputmode="numeric" id="spouseIncome" placeholder="없으면 비움">
+        </div>
+      </div>
+
+      <div id="altFields" class="hidden">
+        <div class="alt-grid two">
+          <div class="field">
+            <label for="altHealth">직장가입자 건강보험 환산 (만원)</label>
+            <div class="hint">100% 인정 · 상한 없음</div>
+            <input type="text" inputmode="numeric" id="altHealth" placeholder="없으면 비움">
+          </div>
+          <div class="field">
+            <label for="altNp">지역가입자 국민연금 환산 (만원)</label>
+            <div class="hint">95% 인정</div>
+            <input type="text" inputmode="numeric" id="altNp" placeholder="없으면 비움">
+          </div>
+          <div class="field">
+            <label for="altRent">임대·금융소득 (만원)</label>
+            <div class="hint">90% 인정</div>
+            <input type="text" inputmode="numeric" id="altRent" placeholder="없으면 비움">
+          </div>
+          <div class="field">
+            <label for="altCard">신용카드 1년 사용액 (만원)</label>
+            <div class="hint" id="altCardHint">카드 사용률 38.68% 환산 후 90% 인정</div>
+            <input type="text" inputmode="numeric" id="altCard" placeholder="없으면 비움">
+          </div>
+        </div>
+        <p class="alt-note">직장가입자 건강보험료 자료 외에는 최대 5천만원이고, 자료가 2개 이상이면 낮은 쪽 기준으로 최대 7천만원까지 인정합니다.</p>
+      </div>
+
+      <div class="inline-summary">
+        <span>계산에 쓰는 연소득</span>
+        <span class="val" id="effectiveIncomeText">0만원</span>
+      </div>
+    </section>
+
+    <!-- 살 집 -->
+    <section class="block">
+      <h2 class="sec-title">살 집</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="price">매매금액 (만원)</label>
+          <div class="hint is-live" id="priceKo">10억원</div>
+          <input type="text" inputmode="numeric" id="price" placeholder="예: 100,000">
+        </div>
+        <div class="field">
+          <label for="bankValue">은행 시세 (만원)</label>
+          <div class="hint">모르면 비워 두세요</div>
+          <input type="text" inputmode="numeric" id="bankValue" placeholder="비우면 매매금액 적용">
+        </div>
+        <div class="field">
+          <label for="region">집 위치</label>
+          <div class="hint">부산은 첫 번째</div>
+          <select id="region">
+            <option value="nonmetro">부산·지방 (비규제)</option>
+            <option value="metro">수도권 (비규제)</option>
+            <option value="regulated">규제지역</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ownership">주택 보유</label>
+          <div class="hint">세대 기준으로 확인</div>
+          <select id="ownership">
+            <option value="first">생애최초</option>
+            <option value="zero">무주택</option>
+            <option value="one_dispose">1주택 처분</option>
+            <option value="one_keep">1주택 유지</option>
+            <option value="multi">2주택 이상</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label for="deduct">방공제·선순위 (만원)</label>
+        <div class="hint">은행에서 빼는 금액, 없으면 비움</div>
+        <input type="text" inputmode="numeric" id="deduct" placeholder="예: 2,800">
+      </div>
+    </section>
+
+    <!-- 새로 받을 주택담보대출 -->
+    <section class="block">
+      <h2 class="sec-title">새로 받을 주택담보대출</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="rate">금리 (연 %)</label>
+          <div class="hint">실제 상담받은 금리로 바꾸세요</div>
+          <input type="number" step="0.01" min="0.1" max="20" inputmode="decimal" id="rate" placeholder="예: 4.6">
+        </div>
+        <div class="field">
+          <label for="term">기간</label>
+          <div class="hint">길수록 한도가 늘어남</div>
+          <select id="term">
+            <option value="10">10년</option>
+            <option value="15">15년</option>
+            <option value="20">20년</option>
+            <option value="25">25년</option>
+            <option value="30">30년</option>
+            <option value="35">35년</option>
+            <option value="40">40년</option>
+            <option value="50">50년</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rateType">금리 종류</label>
+          <div class="hint">변동이 한도가 가장 적음</div>
+          <select id="rateType">
+            <option value="variable">변동형</option>
+            <option value="mixed">혼합형 (5년 고정)</option>
+            <option value="periodic">주기형 (5년 주기)</option>
+            <option value="fixed">고정형</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lender">금융기관</label>
+          <div class="hint">DSR 기준이 다름</div>
+          <select id="lender">
+            <option value="bank">은행 (DSR 40%)</option>
+            <option value="nb">2금융권 (DSR 50%)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label for="desired">희망 대출금 (만원)</label>
+        <div class="hint is-live" id="desiredKo">3억원</div>
+        <input type="text" inputmode="numeric" id="desired" placeholder="예: 30,000">
+      </div>
+    </section>
+
+    <!-- 지금 있는 대출 -->
+    <section class="block">
+      <h2 class="sec-title">지금 있는 대출</h2>
+      <p class="loan-desc">마이너스통장은 쓴 돈이 아니라 한도 금액을 넣으세요. 갚을 대출에 표시하면 한도 계산에서 빠집니다.</p>
+      <p class="loan-empty" id="loanEmpty">등록한 대출이 없습니다.</p>
+      <div class="loan-list" id="loanList"></div>
+      <button type="button" class="btn-outline" id="btnAddLoan">대출 추가</button>
+    </section>
+
+    <!-- 희망 금액 판정 & 상세 결과 -->
+    <section class="block">
+      <h2 class="verdict-title is-ok" id="verdictTitle">희망 금액은 예상 한도 안입니다.</h2>
+      <div class="stat-list">
+        <div class="stat-item">
+          <div class="stat-label">이 대출을 받으면 DSR</div>
+          <div class="stat-val" id="resDsr">0.0%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">집값 대비 대출</div>
+          <div class="stat-val" id="resLtv">0.0%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">이 대출 월 상환액</div>
+          <div class="stat-val" id="resMonthly">0만원</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">총 이자</div>
+          <div class="stat-val" id="resInterest">0원</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">필요한 내 돈 (세금·수수료 별도)</div>
+          <div class="stat-val" id="resCash">0원</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">기존 대출 1년 상환액</div>
+          <div class="stat-val" id="resExistAnnual">0만원</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">한도 계산에 쓴 금리</div>
+          <div class="stat-val" id="resStressRate">0.00%</div>
+        </div>
+      </div>
+      <ul class="bullet-note">
+        <li>은행 시세가 매매금액보다 낮으면 한도가 줄어듭니다.</li>
+      </ul>
+    </section>
+
+    <!-- 기간을 바꾸면 -->
+    <section class="block">
+      <h2 class="sec-title">기간을 바꾸면</h2>
+      <div class="table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>기간</th>
+              <th>한도</th>
+              <th>월 상환액</th>
+            </tr>
+          </thead>
+          <tbody id="termCompareBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 거치 후 원리금 상환 -->
+    <section class="block">
+      <h2 class="sec-title">거치 후 원리금 상환</h2>
+      <p class="loan-desc">거치기간에는 이자만 내고, 그다음부터 매달 같은 금액으로 원금과 이자를 갚습니다.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="graceYears">거치기간</label>
+          <div class="hint">이자만 내는 기간</div>
+          <select id="graceYears">
+            <option value="0">0년 (거치 없음)</option>
+            <option value="1">1년</option>
+            <option value="2">2년</option>
+            <option value="3">3년</option>
+            <option value="5">5년</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="graceTotalTerm">전체 기간</label>
+          <div class="hint">거치기간 포함</div>
+          <select id="graceTotalTerm">
+            <option value="10">10년</option>
+            <option value="15">15년</option>
+            <option value="20">20년</option>
+            <option value="25">25년</option>
+            <option value="30">30년</option>
+            <option value="35">35년</option>
+            <option value="40">40년</option>
+            <option value="50">50년</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grace-head" id="graceHeading">3억원을 빌리는 경우</div>
+      <div class="grace-stats">
+        <div class="stat-item hidden" id="gracePeriodRow">
+          <div class="stat-label" id="gracePeriodLabel">거치 1년 동안 매달</div>
+          <div class="stat-val" id="gracePeriodMonthly">0만원</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label" id="graceRepayLabel">1년 차부터 40년 차까지 매달</div>
+          <div class="stat-val" id="graceRepayMonthly">0만원</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">총 이자</div>
+          <div class="stat-val" id="graceTotalInterest">0원</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">이 방식의 DSR</div>
+          <div class="stat-val" id="graceDsr">0.0%</div>
+        </div>
+      </div>
+
+      <div class="amort-wrap table-wrap">
+        <table class="clean-table amort-table">
+          <thead>
+            <tr>
+              <th>만원</th>
+              <th>매달<br>내는 돈</th>
+              <th>1년<br>원금</th>
+              <th>1년<br>이자</th>
+              <th>남은<br>원금</th>
+            </tr>
+          </thead>
+          <tbody id="amortBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 손님에게 보낼 안내문 -->
+    <section class="block">
+      <h2 class="sec-title">손님에게 보낼 안내문</h2>
+      <div class="msg-box" id="clientMsg"></div>
+      <button type="button" class="btn-primary" id="btnCopy">안내문 복사</button>
+      <p class="msg-foot">넣은 내용은 이 기기에만 남습니다. 여러 사람이 쓰는 PC라면 상담 뒤 맨 위 ‘새 상담’을 누르세요.</p>
+    </section>
+
+    <!-- 적용한 기준 -->
+    <section class="block">
+      <h2 class="sec-title">적용한 기준</h2>
+      <p class="criteria-intro">2026년 12월 26일에 확인한 기준입니다. 기준이 바뀌면 아래 값을 고치면 바로 다시 계산됩니다.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="stressNonMetro">지방 스트레스 금리 (%)</label>
+          <div class="hint">이 값의 절반을 적용</div>
+          <input type="number" step="0.05" min="0" max="10" inputmode="decimal" id="stressNonMetro">
+        </div>
+        <div class="field">
+          <label for="stressMetro">수도권·규제 스트레스 금리 (%)</label>
+          <div class="hint">전부 적용</div>
+          <input type="number" step="0.05" min="0" max="10" inputmode="decimal" id="stressMetro">
+        </div>
+        <div class="field">
+          <label for="cardRatio">카드 사용률 (%)</label>
+          <div class="hint">카드 사용액으로 소득 추정할 때</div>
+          <input type="number" step="0.01" min="1" max="100" inputmode="decimal" id="cardRatio">
+        </div>
+        <div class="field">
+          <label for="ltvOverride">LTV 직접 입력 (%)</label>
+          <div class="hint">비우면 아래 표대로</div>
+          <input type="number" step="1" min="0" max="100" inputmode="numeric" id="ltvOverride" placeholder="비우면 자동">
+        </div>
+      </div>
+
+      <div class="ltv-table table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>LTV</th>
+              <th>지방</th>
+              <th>수도권</th>
+              <th>규제지역</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>생애최초</td><td>80%</td><td>70%</td><td>70%</td></tr>
+            <tr><td>무주택</td><td>70%</td><td>70%</td><td>40%</td></tr>
+            <tr><td>1주택 처분</td><td>70%</td><td>70%</td><td>40%</td></tr>
+            <tr><td>1주택 유지</td><td>60%</td><td>0%</td><td>0%</td></tr>
+            <tr><td>2주택 이상</td><td>60%</td><td>0%</td><td>0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="criteria-list">
+        <li><b>총액 한도:</b> 수도권·규제지역은 집값 15억원까지 6억원, 25억원까지 4억원, 초과 2억원. 지방은 생애최초만 6억원.</li>
+        <li><b>DSR:</b> 은행 40%, 2금융권 50%. 새 대출까지 합쳐 1억원 이하면 이 비율을 적용하지 않습니다.</li>
+        <li><b>거치기간:</b> 맨 위 한도는 거치 없이 계산합니다. 거치 상환표의 DSR은 원금을 갚기 시작한 뒤의 상환액으로 계산합니다.</li>
+        <li><b>기존 대출의 1년 원금:</b> 신용대출·마이너스통장은 5년, 전세보증금담보는 4년, 비주택담보는 8년으로 나눕니다. 전세대출은 이자만 넣습니다.</li>
+        <li><b>대체소득:</b> 직장가입자 보험료 자료는 100%, 지역가입자 국민연금은 95%, 임대·금융·카드는 90%를 인정합니다. 직장가입자 외에는 최대 5천만원이고, 자료가 2개면 낮은 쪽으로 최대 7천만원입니다. 카드 사용률 38.68%는 공식 자료로 확인하지 못했으니 은행에 확인하세요.</li>
+        <li><b>소득 상승:</b> 2027년 1월 1일부터 상승률이 20%를 넘으면 2년 평균, 30%를 넘으면 3년 평균입니다.</li>
+        <li><b>넣지 않은 것:</b> 디딤돌·보금자리론, 규제지역 서민·실수요자 우대, 원금균등상환, 은행별 자체 한도.</li>
+      </ul>
+
+      <p class="source-note">
+        확인한 곳: 금융위 2026.12.10 스트레스 DSR · 금융위 2025.6.27 LTV·한도 · 정책브리핑 2025.10.15 대책 · 금융위 소득 상승 기준 · 금융위 소득 종류별 인정 · 은행업감독업무시행세칙 별표 18<br>
+        예시 금리 4.98%는 한국은행이 11월 25일 발표한 10월 주택담보대출 평균입니다. 실제 한도와 금리는 금융기관 심사로 정해집니다.
+      </p>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast">복사했어요</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const LTV_TABLE = {
+    first:       { nonmetro: 80, metro: 70, regulated: 70 },
+    zero:        { nonmetro: 70, metro: 70, regulated: 40 },
+    one_dispose: { nonmetro: 70, metro: 70, regulated: 40 },
+    one_keep:    { nonmetro: 60, metro: 0,  regulated: 0  },
+    multi:       { nonmetro: 60, metro: 0,  regulated: 0  }
+  };
+
+  const LOAN_TYPES = [
+    { v: "credit",   l: "신용대출 (5년)" },
+    { v: "minus",    l: "마이너스통장 (5년)" },
+    { v: "jeonse_c", l: "전세보증금담보 (4년)" },
+    { v: "nonhome",  l: "비주택담보 (8년)" },
+    { v: "jeonse",   l: "전세대출 (이자만)" },
+    { v: "mortgage", l: "기존 주택담보대출" }
+  ];
+
+  // State defaults matching the user's screenshots
+  const DEFAULTS = {
+    incomeMode: "proven",
+    wageIncome: 6300,
+    bizIncome: 0,
+    pensionIncome: 0,
+    bizLoanInterest: 0,
+    prevIncome1: 0,
+    prevIncome2: 0,
+    spouseIncome: 0,
+    altHealth: 0,
+    altNp: 0,
+    altRent: 0,
+    altCard: 0,
+    price: 100000,
+    bankValue: 0,
+    region: "nonmetro",
+    ownership: "multi",
+    deduct: 2800,
+    rate: 4.6,
+    term: 40,
+    rateType: "variable",
+    lender: "bank",
+    desired: 30000,
+    graceYears: 1,
+    graceTotalTerm: 40,
+    stressNonMetro: 1.5,
+    stressMetro: 3,
+    cardRatio: 38.68,
+    ltvOverride: "",
+    loans: []
+  };
+
+  const BLANK = {
+    incomeMode: "proven",
+    wageIncome: 0,
+    bizIncome: 0,
+    pensionIncome: 0,
+    bizLoanInterest: 0,
+    prevIncome1: 0,
+    prevIncome2: 0,
+    spouseIncome: 0,
+    altHealth: 0,
+    altNp: 0,
+    altRent: 0,
+    altCard: 0,
+    price: 0,
+    bankValue: 0,
+    region: "nonmetro",
+    ownership: "zero",
+    deduct: 0,
+    rate: 4.6,
+    term: 40,
+    rateType: "variable",
+    lender: "bank",
+    desired: 0,
+    graceYears: 0,
+    graceTotalTerm: 40,
+    stressNonMetro: 1.5,
+    stressMetro: 3,
+    cardRatio: 38.68,
+    ltvOverride: "",
+    loans: []
+  };
+
+  const LS_KEY = "jd_mortgage_calc_v1";
+
+  function loadState() {
+    try {
+      const raw = sessionStorage.getItem(LS_KEY) || localStorage.getItem(LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return Object.assign({}, DEFAULTS, parsed, {
+            loans: Array.isArray(parsed.loans) ? parsed.loans : []
+          });
+        }
+      }
+    } catch (_) {}
+    return Object.assign({}, DEFAULTS, { loans: [] });
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  // Formatting helpers
+  const fmtInt = (n) => Math.round(n).toLocaleString("ko-KR");
+  const parseNum = (s) => {
+    const cleaned = String(s || "").replace(/[^0-9.]/g, "");
+    const n = parseFloat(cleaned);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const parseIntMan = (s) => {
+    const cleaned = String(s || "").replace(/[^0-9]/g, "");
+    const n = parseInt(cleaned, 10);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  // e.g. 41534 -> "4억 1,534만원", 100000 -> "10억원", 0 -> "0원"
+  function fmtKoMan(man) {
+    const v = Math.round(man);
+    if (v <= 0) return "0원";
+    const eok = Math.floor(v / 10000);
+    const rem = v % 10000;
+    if (eok > 0 && rem > 0) return `${eok.toLocaleString("ko-KR")}억 ${rem.toLocaleString("ko-KR")}만원`;
+    if (eok > 0) return `${eok.toLocaleString("ko-KR")}억원`;
+    return `${rem.toLocaleString("ko-KR")}만원`;
+  }
+
+  function pmt(principalMan, annualRatePct, months) {
+    if (principalMan <= 0 || months <= 0) return 0;
+    const r = (annualRatePct / 100) / 12;
+    if (r <= 0) return principalMan / months;
+    const pow = Math.pow(1 + r, months);
+    return principalMan * (r * pow) / (pow - 1);
+  }
+
+  function pvFromPmt(monthlyMan, annualRatePct, months) {
+    if (monthlyMan <= 0 || months <= 0) return 0;
+    const r = (annualRatePct / 100) / 12;
+    if (r <= 0) return monthlyMan * months;
+    return monthlyMan * (1 - Math.pow(1 + r, -months)) / r;
+  }
+
+  // Stress DSR additional rate (as confirmed from screenshots)
+  function getStressAdd(region, rateType, stressNonMetro, stressMetro) {
+    if (rateType === "fixed") return 0;
+    const base = region === "nonmetro" ? (stressNonMetro * 0.5) : stressMetro;
+    // Standard Phase 3 rate-type multipliers (variable 100%, mixed 80%, periodic 40%)
+    let factor = 1.0;
+    if (rateType === "mixed") factor = 0.8;
+    else if (rateType === "periodic") factor = 0.4;
+    return base * factor;
+  }
+
+  function getTotalCapMan(region, ownership, basePriceMan) {
+    if (region === "nonmetro") {
+      return ownership === "first" ? 60000 : Infinity;
+    }
+    if (basePriceMan <= 150000) return 60000;
+    if (basePriceMan <= 250000) return 40000;
+    return 20000;
+  }
+
+  function getEffectiveIncomeMan() {
+    if (state.incomeMode === "proven") {
+      const curr = Math.max(0, state.wageIncome + state.bizIncome + state.pensionIncome - state.bizLoanInterest);
+      let adj = curr;
+      // 2027.1.1 기준 상승률 체크 (20% 초과 -> 2년 평균, 30% 초과 -> 3년 평균)
+      if (state.prevIncome1 > 0 && curr > state.prevIncome1 * 1.2) {
+        if (state.prevIncome2 > 0 && curr > state.prevIncome2 * 1.3) {
+          adj = (curr + state.prevIncome1 + state.prevIncome2) / 3;
+        } else {
+          adj = (curr + state.prevIncome1) / 2;
+        }
+      }
+      return Math.max(0, adj + Math.max(0, state.spouseIncome));
+    }
+
+    // 대체소득
+    const health = Math.max(0, state.altHealth) * 1.0;
+    const nonHealthItems = [];
+    if (state.altNp > 0) nonHealthItems.push(state.altNp * 0.95);
+    if (state.altRent > 0) nonHealthItems.push(state.altRent * 0.90);
+    if (state.altCard > 0) {
+      const ratio = state.cardRatio > 0 ? state.cardRatio / 100 : 0.3868;
+      nonHealthItems.push((state.altCard / ratio) * 0.90);
+    }
+    let nonHealth = 0;
+    if (nonHealthItems.length === 1) {
+      nonHealth = Math.min(5000, nonHealthItems[0]);
+    } else if (nonHealthItems.length >= 2) {
+      const minVal = Math.min(...nonHealthItems);
+      nonHealth = Math.min(7000, minVal);
+    }
+    return Math.max(0, health + nonHealth);
+  }
+
+  function calcExistingLoanAnnual(loan) {
+    if (!loan || loan.payoff) return 0;
+    const amt = Math.max(0, Number(loan.amount) || 0);
+    const rate = Math.max(0, Number(loan.rate) || 0);
+    const termY = Math.max(1, Number(loan.term) || 30);
+    if (amt <= 0) return 0;
+    const annualInt = amt * (rate / 100);
+    switch (loan.type) {
+      case "credit":
+      case "minus":
+        return amt / 5 + annualInt;
+      case "jeonse_c":
+        return amt / 4 + annualInt;
+      case "nonhome":
+        return amt / 8 + annualInt;
+      case "jeonse":
+        return annualInt;
+      case "mortgage":
+        return pmt(amt, rate, termY * 12) * 12;
+      default:
+        return amt / 5 + annualInt;
+    }
+  }
+
+  function getExistTotal(excludePayoff) {
+    let annual = 0;
+    let balance = 0;
+    for (const loan of state.loans) {
+      if (excludePayoff && loan.payoff) continue;
+      balance += Math.max(0, Number(loan.amount) || 0);
+      annual += calcExistingLoanAnnual(loan);
+    }
+    return { annual, balance };
+  }
+
+  function calcLimitForTerm(termYears, incomeMan, ltvLimitMan, capMan, stressRatePct, dsrRatio, existAnnualMan, existBalanceMan) {
+    const months = termYears * 12;
+    const maxAnnualNew = Math.max(0, incomeMan * (dsrRatio / 100) - existAnnualMan);
+    const dsrLimitMan = pvFromPmt(maxAnnualNew / 12, stressRatePct, months);
+
+    // 새 대출까지 합쳐 1억원 이하이면 DSR 미적용
+    const combinedRaw = Math.min(ltvLimitMan, capMan) + existBalanceMan;
+    const dsrExempt = combinedRaw <= 10000;
+
+    const candidates = [
+      { key: "ltv", val: ltvLimitMan },
+      { key: "cap", val: capMan }
+    ];
+    if (!dsrExempt) candidates.push({ key: "dsr", val: dsrLimitMan });
+
+    let best = candidates[0];
+    for (const c of candidates) {
+      if (c.val < best.val) best = c;
+    }
+    return {
+      finalLimit: Math.max(0, best.val),
+      binding: best.key,
+      dsrLimitMan: Math.max(0, dsrLimitMan),
+      dsrExempt
+    };
+  }
+
+  // DOM helpers
+  const $ = (id) => document.getElementById(id);
+
+  function syncInputsFromState() {
+    $("incomeMode").value = state.incomeMode;
+    $("wageIncome").value = state.wageIncome ? fmtInt(state.wageIncome) : "";
+    $("bizIncome").value = state.bizIncome ? fmtInt(state.bizIncome) : "";
+    $("pensionIncome").value = state.pensionIncome ? fmtInt(state.pensionIncome) : "";
+    $("bizLoanInterest").value = state.bizLoanInterest ? fmtInt(state.bizLoanInterest) : "";
+    $("prevIncome1").value = state.prevIncome1 ? fmtInt(state.prevIncome1) : "";
+    $("prevIncome2").value = state.prevIncome2 ? fmtInt(state.prevIncome2) : "";
+    $("spouseIncome").value = state.spouseIncome ? fmtInt(state.spouseIncome) : "";
+
+    $("altHealth").value = state.altHealth ? fmtInt(state.altHealth) : "";
+    $("altNp").value = state.altNp ? fmtInt(state.altNp) : "";
+    $("altRent").value = state.altRent ? fmtInt(state.altRent) : "";
+    $("altCard").value = state.altCard ? fmtInt(state.altCard) : "";
+
+    $("price").value = state.price ? fmtInt(state.price) : "";
+    $("bankValue").value = state.bankValue ? fmtInt(state.bankValue) : "";
+    $("region").value = state.region;
+    $("ownership").value = state.ownership;
+    $("deduct").value = state.deduct ? fmtInt(state.deduct) : "";
+
+    $("rate").value = state.rate;
+    $("term").value = String(state.term);
+    $("rateType").value = state.rateType;
+    $("lender").value = state.lender;
+    $("desired").value = state.desired ? fmtInt(state.desired) : "";
+
+    $("graceYears").value = String(state.graceYears);
+    $("graceTotalTerm").value = String(state.graceTotalTerm);
+
+    $("stressNonMetro").value = state.stressNonMetro;
+    $("stressMetro").value = state.stressMetro;
+    $("cardRatio").value = state.cardRatio;
+    $("ltvOverride").value = state.ltvOverride;
+
+    toggleIncomeModeUI();
+  }
+
+  function toggleIncomeModeUI() {
+    const isProven = state.incomeMode === "proven";
+    $("provenFields").classList.toggle("hidden", !isProven);
+    $("altFields").classList.toggle("hidden", isProven);
+  }
+
+  function renderLoans() {
+    const list = $("loanList");
+    $("loanEmpty").classList.toggle("hidden", state.loans.length > 0);
+    list.innerHTML = "";
+
+    state.loans.forEach((loan, idx) => {
+      const card = document.createElement("div");
+      card.className = "loan-card";
+      const typeOpts = LOAN_TYPES.map(t =>
+        `<option value="${t.v}" ${loan.type === t.v ? "selected" : ""}>${t.l}</option>`
+      ).join("");
+      const showTerm = loan.type === "mortgage";
+      const ann = calcExistingLoanAnnual(loan);
+
+      card.innerHTML = `
+        <div class="loan-card-head">
+          <span class="loan-card-title">기존 대출 ${idx + 1}</span>
+          <button type="button" class="btn-del" data-del="${idx}">삭제</button>
+        </div>
+        <div class="loan-card-grid">
+          <div class="full">
+            <label class="mini">종류</label>
+            <select data-idx="${idx}" data-key="type">${typeOpts}</select>
+          </div>
+          <div>
+            <label class="mini">${loan.type === "minus" ? "한도 금액 (만원)" : "남은 금액 (만원)"}</label>
+            <input type="text" inputmode="numeric" data-idx="${idx}" data-key="amount" value="${loan.amount ? fmtInt(loan.amount) : ""}" placeholder="예: 5,000">
+          </div>
+          <div>
+            <label class="mini">금리 (연 %)</label>
+            <input type="number" step="0.1" min="0" max="25" inputmode="decimal" data-idx="${idx}" data-key="rate" value="${loan.rate}">
+          </div>
+          ${showTerm ? `
+          <div class="full">
+            <label class="mini">남은 만기 (년)</label>
+            <input type="number" step="1" min="1" max="50" inputmode="numeric" data-idx="${idx}" data-key="term" value="${loan.term || 30}">
+          </div>` : ""}
+        </div>
+        <label class="check-row">
+          <input type="checkbox" data-idx="${idx}" data-key="payoff" ${loan.payoff ? "checked" : ""}>
+          <span>새 대출 받으면서 갚을 예정 (한도 계산에서 제외)</span>
+        </label>
+        <div class="loan-card-foot">${loan.payoff ? "제외됨 (상환 예정)" : `연 상환 인정액: 약 ${fmtKoMan(ann)}`}</div>
+      `;
+      list.appendChild(card);
+    });
+
+    list.querySelectorAll("[data-del]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-del"));
+        state.loans.splice(i, 1);
+        saveState();
+        renderLoans();
+        recalc();
+      });
+    });
+
+    list.querySelectorAll("[data-idx]").forEach(el => {
+      const idx = Number(el.getAttribute("data-idx"));
+      const key = el.getAttribute("data-key");
+      const eventName = el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input";
+      el.addEventListener(eventName, () => {
+        if (key === "type") {
+          state.loans[idx].type = el.value;
+          saveState();
+          renderLoans();
+          recalc();
+          return;
+        }
+        if (key === "payoff") {
+          state.loans[idx].payoff = el.checked;
+        } else if (key === "amount") {
+          state.loans[idx].amount = parseIntMan(el.value);
+        } else {
+          state.loans[idx][key] = parseNum(el.value);
+        }
+        saveState();
+        const card = el.closest(".loan-card");
+        const foot = card && card.querySelector(".loan-card-foot");
+        if (foot) {
+          const loan = state.loans[idx];
+          foot.textContent = loan.payoff ? "제외됨 (상환 예정)" : `연 상환 인정액: 약 ${fmtKoMan(calcExistingLoanAnnual(loan))}`;
+        }
+        recalc();
+      });
+      if (key === "amount") {
+        el.addEventListener("blur", () => {
+          el.value = state.loans[idx].amount ? fmtInt(state.loans[idx].amount) : "";
+        });
+      }
+    });
+  }
+
+  let latestClientMsg = "";
+
+  function recalc() {
+    const incomeMan = getEffectiveIncomeMan();
+    $("effectiveIncomeText").textContent = fmtKoMan(incomeMan);
+    $("altCardHint").textContent = `카드 사용률 ${state.cardRatio}% 환산 후 90% 인정`;
+
+    const priceMan = Math.max(0, state.price);
+    const baseValueMan = state.bankValue > 0 ? Math.min(priceMan, state.bankValue) : priceMan;
+    $("priceKo").textContent = fmtKoMan(priceMan);
+    $("desiredKo").textContent = fmtKoMan(state.desired);
+
+    // LTV
+    const autoLtvPct = (LTV_TABLE[state.ownership] && LTV_TABLE[state.ownership][state.region]) ?? 70;
+    const hasOverride = state.ltvOverride !== "" && !Number.isNaN(parseFloat(state.ltvOverride));
+    const ltvPct = hasOverride ? Math.max(0, Math.min(100, parseFloat(state.ltvOverride))) : autoLtvPct;
+    const ltvLimitMan = Math.max(0, baseValueMan * (ltvPct / 100) - Math.max(0, state.deduct));
+
+    // Cap
+    const capMan = getTotalCapMan(state.region, state.ownership, baseValueMan);
+
+    // Stress rate & DSR
+    const dsrRatio = state.lender === "nb" ? 50 : 40;
+    const stressAdd = getStressAdd(state.region, state.rateType, state.stressNonMetro, state.stressMetro);
+    const stressRatePct = Math.max(0, state.rate + stressAdd);
+
+    const exist = getExistTotal(true);
+    const res = calcLimitForTerm(state.term, incomeMan, ltvLimitMan, capMan, stressRatePct, dsrRatio, exist.annual, exist.balance);
+
+    const heroMonthly = pmt(res.finalLimit, state.rate, state.term * 12);
+    $("heroLimit").textContent = fmtKoMan(res.finalLimit);
+    $("heroSub").textContent = `매달 약 ${fmtInt(heroMonthly)}만원 · 연 ${state.rate}% · ${state.term}년`;
+
+    // Progress bars
+    const finiteCap = Number.isFinite(capMan);
+    const maxRef = Math.max(
+      ltvLimitMan,
+      res.dsrLimitMan,
+      finiteCap ? capMan : 0,
+      1
+    );
+
+    $("barLtvName").textContent = `LTV ${ltvPct}%${res.binding === "ltv" ? " · 여기서 막힘" : ""}`;
+    $("barLtvName").classList.toggle("is-binding", res.binding === "ltv");
+    $("barLtvVal").textContent = fmtKoMan(ltvLimitMan);
+    $("barLtvFill").style.width = `${Math.min(100, (ltvLimitMan / maxRef) * 100).toFixed(1)}%`;
+    $("barLtvFill").classList.toggle("is-binding", res.binding === "ltv");
+
+    $("barDsrName").textContent = `DSR ${dsrRatio}%${res.binding === "dsr" ? " · 여기서 막힘" : ""}`;
+    $("barDsrName").classList.toggle("is-binding", res.binding === "dsr");
+    $("barDsrVal").textContent = res.dsrExempt ? "적용 안 함" : fmtKoMan(res.dsrLimitMan);
+    $("barDsrFill").style.width = res.dsrExempt ? "100%" : `${Math.min(100, (res.dsrLimitMan / maxRef) * 100).toFixed(1)}%`;
+    $("barDsrFill").classList.toggle("is-binding", res.binding === "dsr");
+
+    $("barCapItem").classList.toggle("hidden", !finiteCap);
+    if (finiteCap) {
+      $("barCapName").textContent = `총액 한도${res.binding === "cap" ? " · 여기서 막힘" : ""}`;
+      $("barCapName").classList.toggle("is-binding", res.binding === "cap");
+      $("barCapVal").textContent = fmtKoMan(capMan);
+      $("barCapFill").style.width = `${Math.min(100, (capMan / maxRef) * 100).toFixed(1)}%`;
+      $("barCapFill").classList.toggle("is-binding", res.binding === "cap");
+    }
+    $("dsrExemptNote").classList.toggle("hidden", !res.dsrExempt);
+
+    // Desired amount verdict
+    const desiredMan = Math.max(0, state.desired);
+    const verdictEl = $("verdictTitle");
+    if (desiredMan <= 0) {
+      verdictEl.textContent = "희망 대출금을 입력해 주세요.";
+      verdictEl.className = "verdict-title is-ok";
+    } else if (desiredMan <= res.finalLimit) {
+      verdictEl.textContent = `희망 금액 ${fmtKoMan(desiredMan)}은 예상 한도 안입니다.`;
+      verdictEl.className = "verdict-title is-ok";
+    } else {
+      const shortMan = desiredMan - res.finalLimit;
+      verdictEl.textContent = `희망 금액 ${fmtKoMan(desiredMan)}은 예상 한도보다 ${fmtKoMan(shortMan)} 많습니다.`;
+      verdictEl.className = "verdict-title is-over";
+    }
+
+    const dMonthly = pmt(desiredMan, state.rate, state.term * 12);
+    const dTotalInt = Math.max(0, dMonthly * state.term * 12 - desiredMan);
+    const dStressAnnual = pmt(desiredMan, stressRatePct, state.term * 12) * 12;
+    const dDsrPct = incomeMan > 0 ? ((dStressAnnual + exist.annual) / incomeMan) * 100 : 0;
+    const dLtvPct = priceMan > 0 ? (desiredMan / priceMan) * 100 : 0;
+    const neededCash = Math.max(0, priceMan - desiredMan);
+
+    $("resDsr").textContent = `${dDsrPct.toFixed(1)}%`;
+    $("resDsr").className = "stat-val" + (!res.dsrExempt && dDsrPct > dsrRatio ? " is-warn" : "");
+    $("resLtv").textContent = `${dLtvPct.toFixed(1)}%`;
+    $("resMonthly").textContent = `${fmtInt(dMonthly)}만원`;
+    $("resInterest").textContent = fmtKoMan(dTotalInt);
+    $("resCash").textContent = fmtKoMan(neededCash);
+    $("resExistAnnual").textContent = `${fmtInt(exist.annual)}만원`;
+    $("resStressRate").textContent = `${stressRatePct.toFixed(2)}%`;
+
+    // Term comparison table (20, 25, 30, 35, 40)
+    const terms = [20, 25, 30, 35, 40];
+    if (!terms.includes(state.term)) terms.push(state.term);
+    terms.sort((a, b) => a - b);
+    const tbody = $("termCompareBody");
+    tbody.innerHTML = terms.map(t => {
+      const r = calcLimitForTerm(t, incomeMan, ltvLimitMan, capMan, stressRatePct, dsrRatio, exist.annual, exist.balance);
+      const m = pmt(r.finalLimit, state.rate, t * 12);
+      const isCur = t === state.term;
+      return `<tr class="is-clickable ${isCur ? "is-current" : ""}" data-term="${t}">
+        <td>${t}년</td>
+        <td>${fmtKoMan(r.finalLimit)}</td>
+        <td>${fmtInt(m)}만원</td>
+      </tr>`;
+    }).join("");
+    tbody.querySelectorAll("tr").forEach(tr => {
+      tr.addEventListener("click", () => {
+        state.term = Number(tr.getAttribute("data-term"));
+        $("term").value = String(state.term);
+        saveState();
+        recalc();
+      });
+    });
+
+    // Grace period amortization table
+    let gTotal = Math.max(10, state.graceTotalTerm);
+    let gYears = Math.min(state.graceYears, gTotal - 1);
+    const gPrincipal = desiredMan > 0 ? desiredMan : res.finalLimit;
+    const rMonth = (state.rate / 100) / 12;
+    const repayMonths = (gTotal - gYears) * 12;
+    const graceMonthly = gPrincipal * rMonth;
+    const repayMonthly = pmt(gPrincipal, state.rate, repayMonths);
+
+    let bal = gPrincipal;
+    let totalInterest = 0;
+    const rows = [];
+    for (let y = 1; y <= gTotal; y++) {
+      let yPrin = 0;
+      let yInt = 0;
+      const inGrace = y <= gYears;
+      for (let m = 1; m <= 12; m++) {
+        const interest = bal * rMonth;
+        let principalPaid = 0;
+        if (!inGrace) {
+          principalPaid = Math.min(bal, repayMonthly - interest);
+        }
+        bal = Math.max(0, bal - principalPaid);
+        yInt += interest;
+        yPrin += principalPaid;
+      }
+      totalInterest += yInt;
+      rows.push({
+        year: y,
+        inGrace,
+        monthly: inGrace ? graceMonthly : repayMonthly,
+        yPrin,
+        yInt,
+        endBal: bal
+      });
+    }
+
+    // DSR for grace schedule: repayment phase payment using stress rate over (gTotal - gYears)
+    const gStressAnnual = pmt(gPrincipal, stressRatePct, repayMonths) * 12;
+    const gDsrPct = incomeMan > 0 ? ((gStressAnnual + exist.annual) / incomeMan) * 100 : 0;
+
+    $("graceHeading").textContent = `${fmtKoMan(gPrincipal)}을 빌리는 경우`;
+    $("gracePeriodRow").classList.toggle("hidden", gYears <= 0);
+    $("gracePeriodLabel").textContent = `거치 ${gYears}년 동안 매달`;
+    $("gracePeriodMonthly").textContent = `${fmtInt(graceMonthly)}만원`;
+    $("graceRepayLabel").textContent = gYears > 0
+      ? `${gYears + 1}년 차부터 ${gTotal}년 차까지 매달`
+      : `1년 차부터 ${gTotal}년 차까지 매달`;
+    $("graceRepayMonthly").textContent = `${fmtInt(repayMonthly)}만원`;
+    $("graceTotalInterest").textContent = fmtKoMan(totalInterest);
+    $("graceDsr").textContent = `${gDsrPct.toFixed(1)}%`;
+
+    $("amortBody").innerHTML = rows.map(row => `
+      <tr>
+        <td>${row.year}년 차${row.inGrace ? "<br><span style='color:#9bd1cd;font-size:11.5px;'>거치</span>" : ""}</td>
+        <td>${fmtInt(row.monthly)}</td>
+        <td>${fmtInt(row.yPrin)}</td>
+        <td>${fmtInt(row.yInt)}</td>
+        <td>${fmtInt(row.endBal)}</td>
+      </tr>
+    `).join("");
+
+    // Client message template
+    const msgLines = [
+      "[주택대출 예상 안내]",
+      `매매금액: ${fmtKoMan(priceMan)}`,
+      `예상 대출 한도: 약 ${fmtKoMan(res.finalLimit)}`,
+      `적용 기준: LTV ${ltvPct}%, ${res.dsrExempt ? "DSR 미적용" : `DSR ${dsrRatio}%`}`,
+    ];
+    if (desiredMan > 0) {
+      msgLines.push(`희망 대출금: ${fmtKoMan(desiredMan)}`);
+      msgLines.push(`월 상환액: 약 ${fmtInt(dMonthly)}만원 (${fmtKoMan(desiredMan)}, 연 ${state.rate}%, ${state.term}년)`);
+      msgLines.push(`필요한 자기자금: 약 ${fmtKoMan(neededCash)} (세금·수수료 별도)`);
+    } else {
+      msgLines.push(`월 상환액: 약 ${fmtInt(heroMonthly)}만원 (한도 기준, 연 ${state.rate}%, ${state.term}년)`);
+    }
+    msgLines.push("");
+    msgLines.push("입력하신 내용으로 계산한 참고 금액이며, 실제 한도와 금리는 금융기관 심사 후 확정됩니다.");
+    msgLines.push("정다운공인중개사 010-8408-7579");
+
+    latestClientMsg = msgLines.join("\n");
+    $("clientMsg").textContent = latestClientMsg;
+  }
+
+  // Bind integer-만원 fields
+  const intFields = [
+    "wageIncome", "bizIncome", "pensionIncome", "bizLoanInterest",
+    "prevIncome1", "prevIncome2", "spouseIncome",
+    "altHealth", "altNp", "altRent", "altCard",
+    "price", "bankValue", "deduct", "desired"
+  ];
+  intFields.forEach(id => {
+    const el = $(id);
+    el.addEventListener("input", () => {
+      state[id] = parseIntMan(el.value);
+      saveState();
+      recalc();
+    });
+    el.addEventListener("blur", () => {
+      el.value = state[id] ? fmtInt(state[id]) : "";
+    });
+  });
+
+  // Bind float / select fields
+  $("incomeMode").addEventListener("change", (e) => {
+    state.incomeMode = e.target.value;
+    toggleIncomeModeUI();
+    saveState();
+    recalc();
+  });
+  ["region", "ownership", "rateType", "lender"].forEach(id => {
+    $(id).addEventListener("change", (e) => {
+      state[id] = e.target.value;
+      saveState();
+      recalc();
+    });
+  });
+  ["term", "graceYears", "graceTotalTerm"].forEach(id => {
+    $(id).addEventListener("change", (e) => {
+      state[id] = Number(e.target.value);
+      saveState();
+      recalc();
+    });
+  });
+  ["rate", "stressNonMetro", "stressMetro", "cardRatio"].forEach(id => {
+    $(id).addEventListener("input", (e) => {
+      state[id] = parseNum(e.target.value);
+      saveState();
+      recalc();
+    });
+  });
+  $("ltvOverride").addEventListener("input", (e) => {
+    state.ltvOverride = e.target.value.trim();
+    saveState();
+    recalc();
+  });
+
+  // Add loan
+  $("btnAddLoan").addEventListener("click", () => {
+    state.loans.push({ type: "credit", amount: 0, rate: 5.0, term: 30, payoff: false });
+    saveState();
+    renderLoans();
+    recalc();
+  });
+
+  // Inline reset confirmation bar
+  $("btnReset").addEventListener("click", () => {
+    $("resetConfirm").classList.toggle("hidden");
+  });
+  $("btnResetNo").addEventListener("click", () => {
+    $("resetConfirm").classList.add("hidden");
+  });
+  $("btnResetYes").addEventListener("click", () => {
+    state = Object.assign({}, BLANK, { loans: [] });
+    saveState();
+    $("resetConfirm").classList.add("hidden");
+    syncInputsFromState();
+    renderLoans();
+    recalc();
+    showToast("모두 지웠어요");
+  });
+
+  // Copy button (fallback-safe for mobile WebViews)
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  $("btnCopy").addEventListener("click", () => {
+    const btn = $("btnCopy");
+    let ok = false;
+    const ta = document.createElement("textarea");
+    ta.value = latestClientMsg;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.top = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+
+    // Also select visible text box if copy command is unavailable
+    if (!ok) {
+      try {
+        const range = document.createRange();
+        range.selectNodeContents($("clientMsg"));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (_) {}
+    }
+
+    btn.classList.add("is-copied");
+    btn.textContent = ok ? "복사 완료!" : "안내문 선택됨 (길게 눌러 복사)";
+    showToast(ok ? "안내문을 복사했어요" : "길게 눌러 복사해 주세요");
+    setTimeout(() => {
+      btn.classList.remove("is-copied");
+      btn.textContent = "안내문 복사";
+    }, 2000);
+  });
+
+  // Init
+  syncInputsFromState();
+  renderLoans();
+  recalc();
+})();
+</script>
+</body>
+</html>
